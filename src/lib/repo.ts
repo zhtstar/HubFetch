@@ -14,8 +14,8 @@ export function parseRepo(input:string,kind:Kind='model'): Repo|undefined{
  const p=u.pathname.slice(1).replace(/\/$/,'').split('/')
  const ds=p[0]==='datasets'
  if(ds)p.shift()
- else if(reserved.has(p[0]))return
- const [owner,name,view,ref,...path]=p
+ else if(reserved.has(p[0]||''))return
+ const [owner,name,view='',ref,...path]=p
  const id=[owner,name].join('/')
  if(!validId(id)||view&&!['tree','blob','resolve','raw','discussions','commits','commit','community','viewer','settings','pulls','refs','files','likes','history','compare'].includes(view))return
  const r:Repo={id,kind:ds?'dataset':'model'}
