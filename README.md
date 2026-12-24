@@ -2,7 +2,7 @@
 
 在 Hugging Face 和 HF-Mirror 的模型与数据集页面，选择 Hugging Face、HF-Mirror 或 ModelScope，复制可在目标终端执行的下载命令。可在本机浏览、远程服务器下载。扩展不会执行命令或中转文件。
 
-**0.1.3 · 上架前测试版**　支持桌面 Chrome / Edge 116+ 和 Firefox 142+，尚未在商店发布。
+**0.1.4 · 上架前测试版**　支持桌面 Chrome / Edge 116+ 和 Firefox 142+，尚未在商店发布。
 
 ## 本地安装
 

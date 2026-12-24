@@ -1,0 +1,5 @@
+{
+  "description": {
+    "message": "Copy CLI, Python and Git commands for Hugging Face models and datasets, with HF-Mirror and ModelScope options."
+  }
+}

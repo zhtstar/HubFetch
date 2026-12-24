@@ -1,0 +1,5 @@
+{
+  "description": {
+    "message": "为 Hugging Face 模型和数据集生成下载命令，可切换 HF-Mirror 和 ModelScope，复制命令行、Python 或 Git 示例。"
+  }
+}

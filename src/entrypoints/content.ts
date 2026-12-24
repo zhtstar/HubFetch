@@ -53,7 +53,7 @@ function scan() {
   launch.setAttribute("aria-haspopup", "dialog");
   function label(value: unknown) {
     const en =
-      typeof value === "boolean" ? value : navigator.language.startsWith("en");
+      typeof value === "boolean" ? value : !navigator.language.startsWith("zh");
     launch.replaceChildren(
       icon(ArrowDownToLine, 15),
       repo?.kind === "dataset"

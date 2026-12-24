@@ -133,7 +133,7 @@ export async function mount(
   let en =
     typeof pref.en === "boolean"
       ? pref.en
-      : navigator.language.startsWith("en");
+      : !navigator.language.startsWith("zh");
   const t: T = (zh, eng) => (en ? eng : zh);
   let repo = initial,
     kind: Kind = "model",

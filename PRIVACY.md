@@ -1,6 +1,6 @@
 # HubFetch 隐私说明 / Privacy policy
 
-适用于 HubFetch 0.1.3 · 2026-12-24
+适用于 HubFetch 0.1.4 · 2026-12-24
 
 HubFetch 在本机生成模型和数据集下载命令。开发者没有运营数据接收服务器，不收集遥测、投放广告或出售用户数据。
 
@@ -19,7 +19,7 @@ HubFetch 在本机生成模型和数据集下载命令。开发者没有运营�
 
 ## English
 
-HubFetch 0.1.3 generates commands locally. The developer operates no collection server, analytics or advertising and does not sell user data. The extension reads the current Hugging Face or HF-Mirror repository URL and header metadata or uses the ID or URL you provide. It writes the selected snippet to the clipboard on request and never reads the clipboard.
+HubFetch 0.1.4 generates commands locally. The developer operates no collection server, analytics or advertising and does not sell user data. The extension reads the current Hugging Face or HF-Mirror repository URL and header metadata or uses the ID or URL you provide. It writes the selected snippet to the clipboard on request and never reads the clipboard.
 
 Language, shell, saved parent folders, lookup consent and up to 40 automatic matches are stored locally. Matches include the source ID, time and candidate metadata. Entries expire for reuse after one hour and are pruned on subsequent cache writes. Disable lookups in the ModelScope tab to clear consent and matches. Reset saved folders individually or uninstall to remove local extension storage.
 

@@ -6,7 +6,7 @@ const icons = Object.fromEntries(
   [16, 32, 48, 96, 128].map((n) => [n, "icon/" + n + ".png"]),
 );
 async function compile() {
-  const { version, description } = JSON.parse(
+  const { version } = JSON.parse(
     await readFile("package.json", "utf8"),
   );
   const { outputFiles } = await build({
@@ -30,7 +30,8 @@ async function compile() {
     const manifest = {
       manifest_version: 3,
       name: "HubFetch",
-      description,
+      default_locale: "en",
+      description: "__MSG_description__",
       version,
       icons,
       permissions: ["storage"],
@@ -62,6 +63,7 @@ async function compile() {
     };
     await mkdir(dir + "/content-scripts", { recursive: true });
     await cp("public/icon", dir + "/icon", { recursive: true });
+    await cp("public/_locales", dir + "/_locales", { recursive: true });
     for (const [src, name] of [
       ["src/entrypoints/popup/index.html", "popup.html"],
       ["src/ui/style.css", "popup.css"],

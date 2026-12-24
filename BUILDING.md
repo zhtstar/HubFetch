@@ -1,4 +1,4 @@
-# HubFetch 0.1.3 · Build and review
+# HubFetch 0.1.4 · Build and review
 
 Use a clean source checkout or extract the review source ZIP into an empty directory. Tested on Windows with Node.js 24.14.0 and npm 11.9.0. Run in the directory containing package-lock.json. Use the public npm registry and include development dependencies and platform-specific optional packages.
 
