@@ -1,5 +1,56 @@
 # HubFetch
 
-Chrome、Edge 和 Firefox 浏览器扩展，为 Hugging Face 模型和数据集生成 Hugging Face、HF-Mirror 与 ModelScope 下载命令。
+在 Hugging Face 模型与数据集页面，选择 Hugging Face、HF-Mirror 或 ModelScope，复制可在目标终端执行的下载命令。可在本机浏览、远程服务器下载。扩展不会执行命令或中转文件。
 
-本地测试版开发中，暂未上架。
+**0.1.0 · 本地预览版**　支持桌面 Chrome、Edge、Firefox，尚未在商店发布。
+
+## 本地安装
+
+已经有解压好的浏览器包时，直接加载包含 `manifest.json` 的目录。仅下载 GitHub 源码时，先按下方步骤构建。
+
+| 浏览器 | 安装方法 |
+| --- | --- |
+| Chrome | 打开 `chrome://extensions/`，开启开发者模式，点击“加载已解压的扩展程序”，选择 `dist/chrome-mv3` 文件夹。 |
+| Edge | 打开 `edge://extensions/`，开启开发人员模式，点击“加载解压缩的扩展”，选择同一个 `dist/chrome-mv3` 文件夹。 |
+| Firefox | 打开 `about:debugging#/runtime/this-firefox`，点击“临时载入附加组件”，选择 `dist/firefox-mv3/manifest.json`。重启浏览器后需重新载入。 |
+
+安装或重新加载后，刷新已有的 Hugging Face 页面。Firefox 如果没有出现按钮，请检查扩展对 huggingface.co 的站点访问权限。无需给扩展提供账号密码或令牌。
+
+## 三分钟试用
+
+1. 打开 [Nemotron 模型](https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B)，点击仓库标题行的“下载模型”。选择运行命令的终端，默认 Linux / macOS，也支持 PowerShell 和 CMD。
+2. 选“单个文件”，输入 `README.md`，先试一个小文件。打开“首次使用”复制安装命令，建议在服务器的独立 Python 环境中安装。再复制下载命令并在目标终端执行。留空目录使用平台默认缓存。
+3. 选择 HF-Mirror，检查镜像地址与临时环境变量。只建议对公开文件使用第三方镜像。切换到 Hugging Face 时，普通 `hf download` 会沿用终端已有的环境，包括先前设置的 `HF_ENDPOINT`。
+4. 选择 ModelScope。有多个同名仓库时，展开列表选择所需的发布者，例如 `nv-community`。核对目标仓库、文件差异与授权要求，再复制命令。魔搭使用自己的默认版本，文件路径可能不同。切换渠道或版本时建议使用独立目录，避免混合文件。
+5. 打开 [PrevisWorld 数据集](https://huggingface.co/datasets/PrevisWorld/PrevisWorld) 检查数据集参数，或在 [config.json](https://huggingface.co/Qwen/Qwen3-8B/blob/main/config.json) 页面试用单文件模式。
+6. 无法打开 Hugging Face 时，点工具栏 HubFetch 图标，选择类型并输入 `组织名/仓库名` 或完整 HF 链接。命令可离线生成。自动查询失败时，可手动指定公开魔搭仓库，或确认名称可公开后主动搜索。
+
+右上角切换中文和英文。目录结尾保留仓库名时，可选择“记住父目录”，模型和数据集分别保存。需要含空格的路径时直接输入原文，插件负责引号处理。请使用具体路径，避免环境变量、波浪号、通配符和上级路径。
+
+## 匹配边界与隐私
+
+- 页面按钮只出现在支持的 `owner/name` 仓库。原生和镜像命令在本地生成。工具栏允许直接输入 ID。镜像、网络、授权与客户端版本会影响实际可用性。
+- 选择 ModelScope 时，扩展用无 Cookie 的请求向 huggingface.co 核对公开状态。确认公开后向 modelscope.cn 发送仓库名称，按类型展示最多 50 个搜索结果。无法确认时不自动搜索。手动指定魔搭 ID 仅用该 ID 查询魔搭。检查模型权重时还会向两站请求公开文件元数据。请勿向第三方提交私有名称。
+- 只有一个同名结果时预选。名称相同无法证明来源、版本或完整性。模型默认主分支只比较返回的根目录权重元数据和部分同名文件，不覆盖所有分页、子目录、分词器、脚本或额外文件。未检测到差异不代表整个仓库相同。数据集只匹配仓库，未验证数据内容。
+- 终端、语言、保存偏好和候选缓存保存在本地。候选缓存最多 40 条，1 小时后重新查询，可点击“重新查询”。无自建后台或遥测。打开目标网站或执行命令时适用目标服务的政策。
+
+## 从源码构建
+
+建议使用 Node.js 24 和 npm。在仓库根目录运行
+
+```sh
+npm ci
+npm run check
+npm test
+npm run build
+```
+
+构建输出为 `dist/chrome-mv3` 和 `dist/firefox-mv3`。修改后重新构建，在浏览器扩展页重新加载，再刷新仓库页。
+
+## English
+
+HubFetch generates CLI and Python snippets for public models and datasets, including mirror commands and on-demand ModelScope matching. Run the commands above to build. Load `dist/chrome-mv3` unpacked in Chrome or Edge, or temporarily load `dist/firefox-mv3/manifest.json` in Firefox. Refresh your HF tab or paste an ID into the toolbar popup. Select the language in the header.
+
+The extension never starts a download. ModelScope lookup sends public repository names and requests file metadata. It cannot prove an entire repository is identical. Check the publisher, file paths, terms and revision before downloading.
+
+[问题反馈 / Issues](https://github.com/zhtstar/HubFetch/issues) · [MIT](LICENSE)
