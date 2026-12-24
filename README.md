@@ -1,8 +1,8 @@
 # HubFetch
 
-在 Hugging Face 模型与数据集页面，选择 Hugging Face、HF-Mirror 或 ModelScope，复制可在目标终端执行的下载命令。可在本机浏览、远程服务器下载。扩展不会执行命令或中转文件。
+在 Hugging Face 和 HF-Mirror 的模型与数据集页面，选择 Hugging Face、HF-Mirror 或 ModelScope，复制可在目标终端执行的下载命令。可在本机浏览、远程服务器下载。扩展不会执行命令或中转文件。
 
-**0.1.1 · 本地预览版**　支持桌面 Chrome、Edge、Firefox，尚未在商店发布。
+**0.1.2 · 本地预览版**　支持桌面 Chrome、Edge、Firefox，尚未在商店发布。
 
 ## 本地安装
 
@@ -14,7 +14,9 @@
 | Edge | 打开 `edge://extensions/`，开启开发人员模式，点击“加载解压缩的扩展”，选择同一个 `dist/chrome-mv3` 文件夹。 |
 | Firefox | 打开 `about:debugging#/runtime/this-firefox`，点击“临时载入附加组件”，选择 `dist/firefox-mv3/manifest.json`。重启浏览器后需重新载入。 |
 
-安装或重新加载后，刷新已有的 Hugging Face 页面。Firefox 如果没有出现按钮，请检查扩展对 huggingface.co 的站点访问权限。无需给扩展提供账号密码或令牌。
+安装或重新加载后，刷新已有的 Hugging Face 或 HF-Mirror 页面。Firefox 如果没有出现按钮，请检查扩展对 huggingface.co 和 hf-mirror.com 的站点访问权限。无需给扩展提供账号密码或令牌。
+
+升级后若浏览器提示申请 hf-mirror.com 的站点权限，允许访问后刷新页面。在 [HF-Mirror](https://hf-mirror.com/Qwen/Qwen3-8B) 打开仓库或在工具栏粘贴镜像链接时默认选中 HF-Mirror。官方链接和直接输入的仓库 ID 默认选中 Hugging Face。若网站显示访问验证，可在工具栏粘贴仓库链接生成命令。
 
 ## 三分钟试用
 
@@ -38,7 +40,7 @@
 ## 匹配边界与隐私
 
 - 页面按钮只出现在支持的 `owner/name` 仓库。原生和镜像命令在本地生成。工具栏允许直接输入 ID。镜像、网络、授权与客户端版本会影响实际可用性。
-- 选择 ModelScope 时，扩展用无 Cookie 的请求向 huggingface.co 核对公开状态。确认公开后向 modelscope.cn 发送仓库名称，按类型展示最多 50 个搜索结果。无法确认时不自动搜索。手动指定魔搭 ID 仅用该 ID 查询魔搭。检查模型权重时还会向两站请求公开文件元数据。请勿向第三方提交私有名称。
+- 选择 ModelScope 时，扩展优先核对镜像页面标明的仓库 ID、类型和公开状态；在官网、工具栏或缺少页面标记时，使用无 Cookie 的请求向链接来源站点核对公开状态。镜像 API 可能重定向到 huggingface.co，无法访问时可手动确认公开名称并搜索。确认公开后向 modelscope.cn 发送仓库名称，按类型展示最多 50 个搜索结果。无法确认时不自动搜索。手动指定魔搭 ID 仅用该 ID 查询魔搭。检查模型权重时还会向两站请求公开文件元数据。请勿向第三方提交私有名称。
 - 只有一个同名结果时预选。名称相同无法证明来源、版本或完整性。模型默认主分支只比较返回的根目录权重元数据和部分同名文件，不覆盖所有分页、子目录、分词器、脚本或额外文件。未检测到差异不代表整个仓库相同。数据集只匹配仓库，未验证数据内容。
 - 终端、语言、保存偏好和候选缓存保存在本地。候选缓存最多 40 条，1 小时后重新查询，可点击“重新查询”。无自建后台或遥测。打开目标网站或执行命令时适用目标服务的政策。
 
@@ -57,7 +59,7 @@ npm run build
 
 ## English
 
-HubFetch generates CLI and Python snippets for public models and datasets, including mirror commands and on-demand ModelScope matching. Run the commands above to build. Load `dist/chrome-mv3` unpacked in Chrome or Edge, or temporarily load `dist/firefox-mv3/manifest.json` in Firefox. Refresh your HF tab or paste an ID into the toolbar popup. Select the language in the header.
+HubFetch generates CLI and Python snippets for public models and datasets, including mirror commands and on-demand ModelScope matching. Run the commands above to build. Load `dist/chrome-mv3` unpacked in Chrome or Edge, or temporarily load `dist/firefox-mv3/manifest.json` in Firefox. Refresh your HF or HF-Mirror tab or paste an ID into the toolbar popup. Select the language in the header.
 
 The extension never starts a download. ModelScope lookup sends public repository names and requests file metadata. It cannot prove an entire repository is identical. Check the publisher, file paths, terms and revision before downloading.
 

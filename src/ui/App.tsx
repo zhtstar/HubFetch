@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import {
   ArrowDownToLine,
+  Globe2,
+  Layers3,
+  Smile,
+  PackageOpen,
+  CodeXml,
   Check,
   Copy,
   Box,
@@ -47,13 +52,26 @@ function Code({
     setTimeout(() => set(""), 2000);
   }
   return (
-    <section className={primary ? "code dark" : "code"}>
+    <section className={primary ? "code primary" : "code"}>
       <div className="row">
         <strong>
-          {primary ? <Terminal size={16} /> : <FileCode2 size={15} />}
+          {primary ? (
+            <Terminal size={16} />
+          ) : title === "Python SDK" ? (
+            <CodeXml size={16} />
+          ) : value.startsWith("python -m pip") ? (
+            <PackageOpen size={16} />
+          ) : (
+            <FileCode2 size={15} />
+          )}
           {title}
         </strong>
-        <button className="copy" onClick={copy}>
+        <button
+          className="copy"
+          data-status={status}
+          title={t("复制", "Copy") + " · " + title}
+          onClick={copy}
+        >
           {status === "ok" ? <Check size={14} /> : <Copy size={14} />}
           <span aria-live="polite">
             {status === "ok"
@@ -69,7 +87,7 @@ function Code({
   );
 }
 function Panel({ repo, t }: { repo: Repo; t: T }) {
-  const [source, change] = useState<Source>("hf"),
+  const [source, change] = useState<Source>(repo.mirror ? "mirror" : "hf"),
     [shell, setShell] = useState<Shell>("bash"),
     [ms, setMs] = useState("");
   const [single, scope] = useState(!!repo.file),
@@ -113,10 +131,16 @@ function Panel({ repo, t }: { repo: Repo; t: T }) {
               : t("数据集", "Dataset")}
             {repo.rev ? " · " + repo.rev : ""}
           </small>
-          <div className="id">{repo.id}</div>
+          <div className="id">
+            <span>
+              {repo.id.split("/")[0]}
+              <wbr />/
+            </span>
+            {name}
+          </div>
         </div>
       </div>
-      <nav>
+      <nav aria-label={t("下载渠道", "Download source")}>
         {sources.map(([key, label]) => (
           <button
             title={
@@ -136,6 +160,13 @@ function Panel({ repo, t }: { repo: Repo; t: T }) {
               }
             }}
           >
+            {key === "hf" ? (
+              <Smile size={17} />
+            ) : key === "mirror" ? (
+              <Globe2 size={16} />
+            ) : (
+              <Layers3 size={16} />
+            )}
             {label}
           </button>
         ))}
@@ -145,7 +176,7 @@ function Panel({ repo, t }: { repo: Repo; t: T }) {
           <div className="notice">
             <Info size={16} />
             {t(
-              "第三方镜像仅建议用于公开资源。hf 命令临时切换镜像并关闭隐式令牌。",
+              "仅用于公开资源。hf 命令临时切换镜像，不自动发送令牌。",
               "Use this third-party mirror for public files only. The hf command temporarily disables implicit tokens.",
             )}
           </div>
@@ -342,8 +373,8 @@ function Panel({ repo, t }: { repo: Repo; t: T }) {
           </p>
           <p>
             {t(
-              "选择 ModelScope 会先匿名检查 HF 公开状态，再向魔搭发送公开仓库名称。候选并不代表官方发布，魔搭不会沿用 HF 分支。",
-              "ModelScope checks public HF access anonymously before sending the public name to ModelScope. Check the uploader and default branch.",
+              "选择 ModelScope 会先检查当前仓库的公开状态，再向魔搭发送公开仓库名称。候选并不代表官方发布，魔搭不会沿用 HF 分支。",
+              "HubFetch checks whether this repository is public before sending the public name to ModelScope. Check the uploader and default branch.",
             )}
           </p>
         </details>
@@ -374,7 +405,7 @@ export function App({
       <header>
         <div className="brand">
           <span>
-            <ArrowDownToLine size={19} strokeWidth={2.5} />
+            <ArrowDownToLine size={20} strokeWidth={2.4} />
           </span>
           HubFetch
         </div>
@@ -410,8 +441,8 @@ export function App({
           <h1>{t("生成下载命令", "Get download commands")}</h1>
           <p>
             {t(
-              "粘贴 Hugging Face 链接，或选择类型并输入仓库 ID。",
-              "Paste a Hugging Face URL, or choose a type and enter an ID.",
+              "粘贴 Hugging Face 或 HF-Mirror 链接，或选择类型并输入仓库 ID。",
+              "Paste a Hugging Face or HF-Mirror URL, or choose a type and enter an ID.",
             )}
           </p>
           <div className="segment">
@@ -446,8 +477,8 @@ export function App({
           {input && !parsed && (
             <p role="alert">
               {t(
-                "请输入有效的 HF 仓库链接或 用户名/名称。",
-                "Enter a valid HF URL or owner/name.",
+                "请输入 Hugging Face、HF-Mirror 仓库链接或用户名/名称。",
+                "Enter a valid HF or HF-Mirror URL or owner/name.",
               )}
             </p>
           )}

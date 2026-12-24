@@ -1,5 +1,11 @@
 export type Kind = "model" | "dataset";
-export type Repo = { kind: Kind; id: string; file?: string; rev?: string };
+export type Repo = {
+  kind: Kind;
+  id: string;
+  file?: string;
+  rev?: string;
+  mirror?: true;
+};
 export type Source = "hf" | "mirror" | "ms";
 export const validId = (s: string) =>
   typeof s === "string" &&
@@ -11,7 +17,7 @@ export const validKind = (v: unknown): v is Kind =>
 export const webPath = ({ id, kind }: Repo) =>
   (kind === "dataset" ? "/datasets/" : "/") + id;
 const reserved = new Set(
-  "spaces models datasets organizations orgs settings docs collections blog papers api join login pricing learn enterprise tasks users discussions posts buckets kernels jobs chat trending notifications new oauth inference-providers".split(
+  "search spaces models datasets organizations orgs settings docs collections blog papers api join login pricing learn enterprise tasks users discussions posts buckets kernels jobs chat trending notifications new oauth inference-providers".split(
     " ",
   ),
 );
@@ -19,15 +25,23 @@ export function parseRepo(
   input: string,
   kind: Kind = "model",
 ): Repo | undefined {
-  const s = input.trim();
+  const raw = input.trim();
+  const s = /^(?:hf-mirror\.com|huggingface\.co)\//i.test(raw)
+    ? "https://" + raw
+    : raw;
   if (validId(s) && !reserved.has(s.split("/")[0]!)) return { kind, id: s };
   try {
     const u = new URL(
       s.startsWith("https://")
         ? s
-        : "https://huggingface.co/" + s.replace(/^\/|^huggingface\.co\//, ""),
+        : "https://huggingface.co/" + s.replace(/^\//, ""),
     );
-    if (u.origin !== "https://huggingface.co" || u.username || u.password)
+    const mirror = u.origin === "https://hf-mirror.com";
+    if (
+      (!mirror && u.origin !== "https://huggingface.co") ||
+      u.username ||
+      u.password
+    )
       return;
     const p = u.pathname.slice(1).replace(/\/$/, "").split("/");
     const ds = p[0] === "datasets";
@@ -59,6 +73,7 @@ export function parseRepo(
     )
       return;
     const r: Repo = { id, kind: ds ? "dataset" : "model" };
+    if (mirror) r.mirror = true;
     if (
       ref &&
       ["tree", "blob", "resolve", "raw", "commits", "commit"].includes(view)
@@ -69,6 +84,24 @@ export function parseRepo(
     return r;
   } catch {
     return;
+  }
+}
+// Accept only an explicit visibility flag from the matching repository header.
+export function mirrorVisibility(
+  repo: Repo,
+  props: string | null,
+): boolean | undefined {
+  if (!repo.mirror || !props) return;
+  try {
+    const item = JSON.parse(props)?.[repo.kind];
+    if (
+      item?.id === repo.id &&
+      item.repoType === repo.kind &&
+      typeof item.private === "boolean"
+    )
+      return !item.private;
+  } catch {
+    /* Missing or changed header metadata requires the anonymous check. */
   }
 }
 export function msId(input: string, kind: Kind) {

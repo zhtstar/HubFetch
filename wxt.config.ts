@@ -9,7 +9,11 @@ export default defineConfig({
     description:
       "Copy model and dataset download commands for Hugging Face, HF-Mirror and ModelScope.",
     permissions: ["storage"],
-    host_permissions: ["https://huggingface.co/*", "https://modelscope.cn/*"],
+    host_permissions: [
+      "https://huggingface.co/*",
+      "https://hf-mirror.com/*",
+      "https://modelscope.cn/*",
+    ],
     ...(browser === "firefox"
       ? {
           browser_specific_settings: {

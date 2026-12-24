@@ -5,7 +5,7 @@ import style from "../ui/style.css?inline";
 import { parseRepo, webPath } from "../lib/repo";
 
 export default defineContentScript({
-  matches: ["https://huggingface.co/*"],
+  matches: ["https://huggingface.co/*", "https://hf-mirror.com/*"],
   main(ctx) {
     let current = "",
       remove = () => {},
@@ -53,6 +53,7 @@ export default defineContentScript({
           <button
             type="button"
             className="launch"
+            aria-haspopup="dialog"
             title="HubFetch"
             onClick={() => {
               if (location.href !== current) return scan();
@@ -60,7 +61,7 @@ export default defineContentScript({
               modal.showModal();
             }}
           >
-            <ArrowDownToLine size={15} />
+            <ArrowDownToLine size={15} strokeWidth={2.1} />
             {repo.kind === "dataset"
               ? en
                 ? "Download dataset"
@@ -74,17 +75,19 @@ export default defineContentScript({
         host?.classList.toggle(
           "night",
           document.documentElement.classList.contains("dark") ||
-            !!document.querySelector("body.dark"),
+            document.body.classList.contains("dark") ||
+            document.documentElement.dataset.theme === "dark" ||
+            document.body.dataset.theme === "dark",
         );
       dark();
       const obs = new MutationObserver(dark);
       obs.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ["class"],
+        attributeFilter: ["class", "data-theme"],
       });
       obs.observe(document.body, {
         attributes: true,
-        attributeFilter: ["class"],
+        attributeFilter: ["class", "data-theme"],
       });
       let alive = true;
       const update = () =>

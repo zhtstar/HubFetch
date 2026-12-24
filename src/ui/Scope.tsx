@@ -1,11 +1,25 @@
 import { useEffect, useState, useRef } from "react";
 import { ExternalLink, RefreshCw, Search, ShieldCheck } from "lucide-react";
-import { msId, type Repo } from "../lib/repo";
+import { msId, mirrorVisibility, type Repo } from "../lib/repo";
 import { preferred, type Hit, type compare } from "../lib/match";
 type Translate = (zh: string, en: string) => string;
 type Result = ReturnType<typeof compare>;
 async function send(op: string, repo: Repo, manual?: string, refresh = false) {
+  let mirrorPublic: boolean | undefined;
+  if (
+    op === "find" &&
+    !manual &&
+    repo.mirror &&
+    location.origin === "https://hf-mirror.com"
+  ) {
+    const target = repo.kind === "dataset" ? "DatasetHeader" : "ModelHeader";
+    const props = document
+      .querySelector('[data-target="' + target + '"][data-props]')
+      ?.getAttribute("data-props");
+    mirrorPublic = mirrorVisibility(repo, props ?? null);
+  }
   const r = await browser.runtime.sendMessage({
+    mirrorPublic,
     app: "HubFetch",
     op,
     repo,
@@ -136,8 +150,8 @@ export function Scope({
       {status === "private" && (
         <p>
           {t(
-            "无法确认 HF 仓库公开可见，未向魔搭发送仓库名。可手动指定公开的魔搭仓库。",
-            "Could not confirm public HF access. No name sent. Enter a public ModelScope ID below.",
+            "无法确认来源仓库公开可见，未向魔搭发送仓库名。可手动指定公开的魔搭仓库。",
+            "Could not confirm public access on the source site. No name sent. Enter a public ModelScope ID below.",
           )}
         </p>
       )}

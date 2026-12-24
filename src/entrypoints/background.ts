@@ -18,11 +18,13 @@ async function request({
   repo: r,
   manual,
   refresh,
+  mirrorPublic,
 }: {
   op: string;
   repo: Repo;
   manual?: string;
   refresh?: boolean;
+  mirrorPublic?: boolean;
 }) {
   if (
     !r ||
@@ -32,7 +34,7 @@ async function request({
   )
     throw Error("ID");
   const base = r.kind + "s/",
-    hf = HF + base + r.id;
+    hf = (r.mirror === true ? "https://hf-mirror.com/api/" : HF) + base + r.id;
   if (op === "compare" && manual && r.kind === "model") {
     const [a, b] = await Promise.all([
       read(hf + "/tree/main"),
@@ -49,7 +51,9 @@ async function request({
     return rank([data], r.id);
   }
   // Fail closed. Do not send an unconfirmed Hugging Face ID to another host.
-  if (op === "find") {
+  if (op === "find" && r.mirror && mirrorPublic === false)
+    throw Error("PRIVATE");
+  if (op === "find" && !(r.mirror === true && mirrorPublic === true)) {
     const info = await read(hf + "?expand=private").catch(() => null);
     if (
       info?.private !== false ||
@@ -57,7 +61,7 @@ async function request({
     )
       throw Error("PRIVATE");
   }
-  const key = base + r.id;
+  const key = (r.mirror === true ? "mirror/" : "hf/") + base + r.id;
   const cached =
     ((await browser.storage.local.get("matches")).matches as Record<
       string,

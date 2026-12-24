@@ -64,6 +64,44 @@ it("allows explicit public search without HF", async () => {
   expect(await find({ op: "public-search" })).toEqual({ data: [] });
   expect(fake).toHaveBeenCalledTimes(1);
 });
+it("checks mirror metadata without depending on direct HF access", async () => {
+  respond({ ...repo, private: false });
+  respond({ data: { datasets: [] } });
+  expect(await find({ repo: { ...repo, mirror: true } })).toEqual({ data: [] });
+  expect(fake.mock.calls[0]![0]).toBe(
+    "https://hf-mirror.com/api/datasets/research/Sample?expand=private",
+  );
+  expect(
+    fake.mock.calls.every(
+      ([url]) => !url.startsWith("https://huggingface.co/"),
+    ),
+  ).toBe(true);
+});
+it("fails closed if mirror access is challenged", async () => {
+  fake.mockResolvedValueOnce({ ok: false, status: 403 });
+  expect((await find({ repo: { ...repo, mirror: true } })).error).toBe(
+    "PRIVATE",
+  );
+  expect(fake).toHaveBeenCalledTimes(1);
+});
+it("uses explicit mirror page visibility to avoid a redirect to the main site", async () => {
+  respond({ data: { datasets: [] } });
+  expect(
+    await find({ repo: { ...repo, mirror: true }, mirrorPublic: true }),
+  ).toEqual({ data: [] });
+  expect(fake).toHaveBeenCalledTimes(1);
+  expect(fake.mock.calls[0]![0]).toMatch(/^https:\/\/modelscope\.cn\//);
+});
+it("does not query a private mirror page or trust mirror flags on HF", async () => {
+  expect(
+    (await find({ repo: { ...repo, mirror: true }, mirrorPublic: false }))
+      .error,
+  ).toBe("PRIVATE");
+  expect(fake).not.toHaveBeenCalled();
+  respond({ ...repo, private: true });
+  expect((await find({ mirrorPublic: true })).error).toBe("PRIVATE");
+  expect(fake).toHaveBeenCalledTimes(1);
+});
 it("rejects malformed message IDs", async () => {
   expect((await find({ manual: "../../path" })).error).toBe("ID");
   expect(fake).not.toHaveBeenCalled();
