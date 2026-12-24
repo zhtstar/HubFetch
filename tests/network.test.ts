@@ -10,14 +10,17 @@ const find = (args = {}) =>
     ),
   );
 const fake = vi.fn();
+const storageGet = vi.fn();
 beforeEach(async () => {
   vi.resetModules();
   fake.mockReset();
+  storageGet.mockReset().mockResolvedValue({ msConsent: true });
   vi.stubGlobal("fetch", fake);
   vi.stubGlobal("browser", {
-    storage: { local: { get: async () => ({}), set: async () => {} } },
+    storage: { local: { get: storageGet, set: async () => {} } },
     runtime: {
       id: "unit",
+      getURL: () => "chrome-extension://unit/",
       onMessage: {
         addListener: (fn: typeof handle) => {
           handle = fn;
@@ -25,7 +28,7 @@ beforeEach(async () => {
       },
     },
   });
-  vi.stubGlobal("defineBackground", (fn: () => void) => fn());
+
   await import("../src/entrypoints/background");
 });
 const respond = (v: unknown) =>
@@ -34,7 +37,7 @@ it.each([true, undefined])(
   "blocks unconfirmed visibility (%s)",
   async (privateFlag) => {
     respond({ id: repo.id, private: privateFlag });
-    expect(await find()).toEqual({ error: "PRIVATE" });
+    expect(await find()).toEqual({ error: privateFlag ? "HIDDEN" : "PRIVATE" });
     expect(fake).toHaveBeenCalledTimes(1);
   },
 );
@@ -96,11 +99,45 @@ it("does not query a private mirror page or trust mirror flags on HF", async () 
   expect(
     (await find({ repo: { ...repo, mirror: true }, mirrorPublic: false }))
       .error,
-  ).toBe("PRIVATE");
+  ).toBe("HIDDEN");
   expect(fake).not.toHaveBeenCalled();
   respond({ ...repo, private: true });
-  expect((await find({ mirrorPublic: true })).error).toBe("PRIVATE");
+  expect((await find({ mirrorPublic: true })).error).toBe("HIDDEN");
   expect(fake).toHaveBeenCalledTimes(1);
+});
+it.each(["find", "public-search", "compare"])(
+  "does not contact either host without consent for %s",
+  async (op) => {
+    storageGet.mockResolvedValue({});
+    expect(await find({ op })).toEqual({ error: "CONSENT" });
+    expect(fake).not.toHaveBeenCalled();
+  },
+);
+it("rechecks consent before sending a name after an asynchronous check", async () => {
+  storageGet.mockResolvedValueOnce({ msConsent: true }).mockResolvedValue({});
+  respond({ ...repo, private: false });
+  expect((await find()).error).toBe("CONSENT");
+  expect(fake).toHaveBeenCalledTimes(1);
+});
+it("checks the Firefox permission independently of the local switch", async () => {
+  vi.resetModules();
+  const contains = vi.fn().mockResolvedValue(false);
+  const remove = vi.fn();
+  const addListener = vi.fn();
+  vi.stubGlobal("browser", {
+    ...browser,
+    runtime: { ...browser.runtime, getURL: () => "moz-extension://unit/" },
+    permissions: { contains, onRemoved: { addListener } },
+    storage: { local: { get: storageGet, remove } },
+  });
+  await import("../src/entrypoints/background");
+  expect(await find()).toEqual({ error: "CONSENT" });
+  expect(contains).toHaveBeenCalledWith({
+    data_collection: ["websiteContent", "searchTerms", "browsingActivity"],
+  });
+  expect(fake).not.toHaveBeenCalled();
+  await addListener.mock.calls[0]![0]();
+  expect(remove).toHaveBeenCalledWith(["msConsent", "matches"]);
 });
 it("rejects malformed message IDs", async () => {
   expect((await find({ manual: "../../path" })).error).toBe("ID");

@@ -133,6 +133,7 @@ export function safePath(v: string, file = false) {
       (!/[:\\]/.test(v) &&
         !v.startsWith("/") &&
         !v.endsWith("/") &&
+        !v.includes("//") &&
         !v.split("/").includes(".")))
   );
 }

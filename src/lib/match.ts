@@ -29,20 +29,37 @@ export function preferred(hits: Hit[], id: string) {
   return same.length === 1 ? same[0]!.id : "";
 }
 export function compare(hf: any[], ms: any[]) {
-  const files = new Map(ms.map((x) => [x.Path || x.Name, x]));
-  const weights = hf.filter((f) => /\.(safetensors|bin|gguf)$/i.test(f.path));
+  const files = new Map(
+    ms.filter((x) => x.Type !== "tree").map((x) => [x.Path || x.Name, x]),
+  );
+  const source = new Map(
+    hf.filter((f) => f.type === "file").map((f) => [f.path, f]),
+  );
+  const weights = new Set(
+    [...source.keys(), ...files.keys()].filter(
+      (path) =>
+        typeof path === "string" &&
+        /^[^/]+\.(safetensors|bin|gguf)$/i.test(path),
+    ),
+  );
   const diff: string[] = [];
   let equal = 0;
-  for (const f of hf) {
-    if (f.type !== "file") continue;
-    const other = files.get(f.path);
-    if (!other) continue;
+  for (const path of new Set([...source.keys(), ...weights])) {
+    const f = source.get(path),
+      other = files.get(path);
+    if (!f || !other) {
+      if (weights.has(path)) diff.push(path);
+      continue;
+    }
     const hash = f.lfs?.oid;
     const both =
       /^[a-f0-9]{64}$/i.test(hash) && /^[a-f0-9]{64}$/i.test(other.Sha256);
-    if (other.Size !== f.size || (both && hash !== other.Sha256))
+    if (
+      other.Size !== f.size ||
+      (both && hash.toLowerCase() !== other.Sha256.toLowerCase())
+    )
       diff.push(f.path);
-    else if (both && weights.includes(f)) equal++;
+    else if (both && weights.has(path)) equal++;
   }
-  return { equal, count: weights.length, diff: diff.slice(0, 8) };
+  return { equal, count: weights.size, diff: diff.slice(0, 8) };
 }

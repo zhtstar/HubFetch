@@ -83,6 +83,32 @@ describe("Commands", () => {
     expect(commands(r, "hf", "bash", "", v)).toBeUndefined();
   });
 });
+it("does not leave an escaped quote in Windows paths", () => {
+  expect(commands(r, "hf", "ps", "C:\\my models\\")?.cli).toContain(
+    '"C:/my models/"',
+  );
+  expect(commands(r, "hf", "bash", "", "a//b")).toBeUndefined();
+});
+it("compares the union of root weights without trusting missing hashes", () => {
+  const hash = "a".repeat(64);
+  const a = ["same.bin", "missing.gguf", "unverified.bin"].map((path) => ({
+    type: "file",
+    path,
+    size: 1,
+    lfs: { oid: hash },
+  }));
+  const b = [
+    { Path: "same.bin", Size: 1, Sha256: hash.toUpperCase() },
+    { Path: "unverified.bin", Size: 1 },
+    { Path: "extra.bin", Size: 1 },
+    { Path: "sub/file.bin", Size: 1 },
+  ];
+  expect(compare(a, b)).toEqual({
+    count: 4,
+    equal: 1,
+    diff: ["missing.gguf", "extra.bin"],
+  });
+});
 describe("Matching", () => {
   const names = ["x/Labs-GGUF", "nv-community/Labs", "test/Labs"];
   it("prefers a unique same-name result", () =>

@@ -72,7 +72,9 @@ export function commands(
     file && quote(file),
     !ms && ds ? "--repo-type dataset" : "",
     rev && "--revision " + rev,
-    dir && (ms ? "--local_dir " : "--local-dir ") + quote(dir),
+    dir &&
+      (ms ? "--local_dir " : "--local-dir ") +
+        quote(shell === "bash" ? dir : dir.replace(/\\/g, "/")),
   ]
     .filter(Boolean)
     .join(" ");

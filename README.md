@@ -2,7 +2,7 @@
 
 在 Hugging Face 和 HF-Mirror 的模型与数据集页面，选择 Hugging Face、HF-Mirror 或 ModelScope，复制可在目标终端执行的下载命令。可在本机浏览、远程服务器下载。扩展不会执行命令或中转文件。
 
-**0.1.2 · 本地预览版**　支持桌面 Chrome、Edge、Firefox，尚未在商店发布。
+**0.1.3 · 上架前测试版**　支持桌面 Chrome / Edge 116+ 和 Firefox 142+，尚未在商店发布。
 
 ## 本地安装
 
@@ -23,7 +23,7 @@
 1. 打开 [Nemotron 模型](https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B)，点击仓库标题行的“下载模型”。选择运行命令的终端，默认 Linux / macOS，也支持 PowerShell 和 CMD。
 2. 选“单个文件”，输入 `README.md`，先试一个小文件。在“首次使用”直接复制安装命令，建议在服务器的独立 Python 环境中安装。再复制下载命令并在目标终端执行。留空目录使用平台默认缓存。
 3. 选择 HF-Mirror，检查镜像地址与临时环境变量。只建议对公开文件使用第三方镜像。切换到 Hugging Face 时，普通 `hf download` 会沿用终端已有的环境，包括先前设置的 `HF_ENDPOINT`。
-4. 选择 ModelScope。有多个同名仓库时，展开列表选择所需的发布者，例如 `nv-community`。核对目标仓库、文件差异与授权要求，再复制命令。魔搭使用自己的默认版本，文件路径可能不同。切换渠道或版本时建议使用独立目录，避免混合文件。
+4. 首次选择 ModelScope 时，按提示允许联网查询。Firefox 网页按钮会打开扩展授权页，请确认后返回原仓库。拒绝后仍可使用本地命令。有多个同名仓库时，展开列表选择所需的发布者，例如 `nv-community`。核对目标仓库、文件差异与授权要求，再复制命令。魔搭使用自己的默认版本，文件路径可能不同。切换渠道或版本时建议使用独立目录，避免混合文件。
 5. 打开 [PrevisWorld 数据集](https://huggingface.co/datasets/PrevisWorld/PrevisWorld) 检查数据集参数，或在 [config.json](https://huggingface.co/Qwen/Qwen3-8B/blob/main/config.json) 页面试用单文件模式。
 6. 无法打开 Hugging Face 时，点工具栏 HubFetch 图标，选择类型并输入 `组织名/仓库名` 或完整 HF 链接。命令可离线生成。自动查询失败时，可手动指定公开魔搭仓库，或确认名称可公开后主动搜索。
 
@@ -39,14 +39,16 @@
 
 ## 匹配边界与隐私
 
+查看[隐私说明](PRIVACY.md)。如需撤回授权，在 ModelScope 页签点击“关闭魔搭联网查询并清除缓存”。Firefox 还可在附加组件管理器中撤回数据权限。
+
 - 页面按钮只出现在支持的 `owner/name` 仓库。原生和镜像命令在本地生成。工具栏允许直接输入 ID。镜像、网络、授权与客户端版本会影响实际可用性。
-- 选择 ModelScope 时，扩展优先核对镜像页面标明的仓库 ID、类型和公开状态；在官网、工具栏或缺少页面标记时，使用无 Cookie 的请求向链接来源站点核对公开状态。镜像 API 可能重定向到 huggingface.co，无法访问时可手动确认公开名称并搜索。确认公开后向 modelscope.cn 发送仓库名称，按类型展示最多 50 个搜索结果。无法确认时不自动搜索。手动指定魔搭 ID 仅用该 ID 查询魔搭。检查模型权重时还会向两站请求公开文件元数据。请勿向第三方提交私有名称。
+- 选择 ModelScope 时，扩展优先核对镜像页面标明的仓库 ID、类型和公开状态。在官网、工具栏或缺少页面标记时，使用无 Cookie 的请求向链接来源站点核对公开状态。镜像 API 可能重定向到 huggingface.co，无法访问时可手动确认公开名称并搜索。确认公开后向 modelscope.cn 发送仓库名称，按类型展示最多 50 个搜索结果。无法确认时不自动搜索。手动指定魔搭 ID 仅用该 ID 查询魔搭。检查模型权重时还会向两站请求公开文件元数据。请勿向第三方提交私有名称。
 - 只有一个同名结果时预选。名称相同无法证明来源、版本或完整性。模型默认主分支只比较返回的根目录权重元数据和部分同名文件，不覆盖所有分页、子目录、分词器、脚本或额外文件。未检测到差异不代表整个仓库相同。数据集只匹配仓库，未验证数据内容。
 - 终端、语言、保存偏好和候选缓存保存在本地。候选缓存最多 40 条，1 小时后重新查询，可点击“重新查询”。无自建后台或遥测。打开目标网站或执行命令时适用目标服务的政策。
 
 ## 从源码构建
 
-建议使用 Node.js 24 和 npm。在仓库根目录运行
+详见[构建与审核说明](BUILDING.md)。建议使用 Node.js 24 和 npm。在仓库根目录运行
 
 ```sh
 npm ci
@@ -59,8 +61,10 @@ npm run build
 
 ## English
 
-HubFetch generates CLI and Python snippets for public models and datasets, including mirror commands and on-demand ModelScope matching. Run the commands above to build. Load `dist/chrome-mv3` unpacked in Chrome or Edge, or temporarily load `dist/firefox-mv3/manifest.json` in Firefox. Refresh your HF or HF-Mirror tab or paste an ID into the toolbar popup. Select the language in the header.
+HubFetch generates CLI, Git and Python snippets for public models and datasets, including mirror commands and on-demand ModelScope matching. Run the commands above to build. Load `dist/chrome-mv3` unpacked in Chrome or Edge, or temporarily load `dist/firefox-mv3/manifest.json` in Firefox. Refresh your HF or HF-Mirror tab or paste an ID into the toolbar popup. Select the language in the header.
 
-The extension never starts a download. ModelScope lookup sends public repository names and requests file metadata. It cannot prove an entire repository is identical. Check the publisher, file paths, terms and revision before downloading.
+[Privacy policy](PRIVACY.md) · [Build instructions](BUILDING.md)
+
+The extension never starts a download. With your permission, ModelScope lookup sends public repository names and requests file metadata. It cannot prove an entire repository is identical. Check the publisher, file paths, terms and revision before downloading.
 
 [问题反馈 / Issues](https://github.com/zhtstar/HubFetch/issues) · [MIT](LICENSE)

@@ -1,3 +1,14 @@
+import { api, optionalData, firefox } from "../lib/api";
+async function allowed() {
+  if ((await api.storage.local.get("msConsent")).msConsent !== true)
+    return false;
+  return !firefox || (await api.permissions.contains(optionalData));
+}
+if (firefox)
+  api.permissions.onRemoved.addListener(async () => {
+    if (!(await api.permissions.contains(optionalData)))
+      await api.storage.local.remove(["msConsent", "matches"]);
+  });
 import { validKind, validId, type Repo } from "../lib/repo";
 import { compare, rank } from "../lib/match";
 const HF = "https://huggingface.co/api/",
@@ -9,6 +20,8 @@ async function read(url: string) {
     signal: AbortSignal.timeout(12000),
   });
   if (!res.ok) throw Error("HTTP " + res.status);
+  if (res.headers?.get("Link")?.includes('rel="next"'))
+    throw Error("INCOMPLETE");
   const json = await res.json();
   if (json.success === false) throw Error("API");
   return json;
@@ -52,9 +65,10 @@ async function request({
   }
   // Fail closed. Do not send an unconfirmed Hugging Face ID to another host.
   if (op === "find" && r.mirror && mirrorPublic === false)
-    throw Error("PRIVATE");
+    throw Error("HIDDEN");
   if (op === "find" && !(r.mirror === true && mirrorPublic === true)) {
     const info = await read(hf + "?expand=private").catch(() => null);
+    if (info?.private === true) throw Error("HIDDEN");
     if (
       info?.private !== false ||
       info.id?.toLowerCase() !== r.id.toLowerCase()
@@ -63,7 +77,7 @@ async function request({
   }
   const key = (r.mirror === true ? "mirror/" : "hf/") + base + r.id;
   const cached =
-    ((await browser.storage.local.get("matches")).matches as Record<
+    ((await api.storage.local.get("matches")).matches as Record<
       string,
       { time: number; list: ReturnType<typeof rank> }
     >) || {};
@@ -74,6 +88,7 @@ async function request({
     Date.now() - cached[key].time < 3600000
   )
     return cached[key].list;
+  if (!(await allowed())) throw Error("CONSENT");
   const data = (
     await read(
       url +
@@ -87,22 +102,43 @@ async function request({
   const list = rank(items, r.id);
   if (op === "public-search") return list;
   const recent = Object.entries(cached)
-    .filter(([k]) => k !== key)
+    .filter(([k, v]) => k !== key && Date.now() - v.time < 3600000)
     .slice(-39);
-  await browser.storage.local.set({
-    matches: {
-      ...Object.fromEntries(recent),
-      [key]: { time: Date.now(), list },
-    },
-  });
+  if (await allowed())
+    await api.storage.local.set({
+      matches: {
+        ...Object.fromEntries(recent),
+        [key]: { time: Date.now(), list },
+      },
+    });
   return list;
 }
-export default defineBackground(() => {
-  browser.runtime.onMessage.addListener((m, sender, reply) => {
-    if (sender.id !== browser.runtime.id || m?.app !== "HubFetch") return;
-    request(m)
-      .then((data) => reply({ data }))
-      .catch((e) => reply({ error: e.message }));
+
+api.runtime.onMessage.addListener((m, sender, reply) => {
+  if (sender.id !== api.runtime.id || m?.app !== "HubFetch") return;
+  if (firefox && m.op === "permission-page") {
+    api.tabs.create({ url: api.runtime.getURL("popup.html#permission") }).then(
+      () => reply({ opened: true }),
+      () => reply({ opened: false }),
+    );
     return true;
-  });
+  }
+  if (m.op === "disable") {
+    api.storage.local
+      .remove(["msConsent", "matches"])
+      .then(async () => {
+        if (firefox) await api.permissions.remove(optionalData);
+        reply({ disabled: true });
+      })
+      .catch(() => reply({ disabled: false }));
+    return true;
+  }
+  allowed()
+    .then((ok) => {
+      if (!ok) throw Error("CONSENT");
+      return request(m);
+    })
+    .then((data) => reply({ data }))
+    .catch((e) => reply({ error: e.message }));
+  return true;
 });

@@ -5,6 +5,15 @@
   margin-left: 9px;
   flex: none;
 }
+body.consent {
+  margin: 10vh auto;
+  max-width: 100%;
+  background: var(--bg);
+}
+body.consent main {
+  gap: 16px;
+  padding: 24px;
+}
 body {
   margin: 0;
   width: 444px;
@@ -118,6 +127,22 @@ dialog::backdrop {
   dialog[open] {
     animation: none;
   }
+}
+[hidden] {
+  display: none !important;
+}
+.stack,
+.options,
+.command-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 15px;
+}
+.stack {
+  gap: 8px;
+}
+.stack:empty {
+  display: none;
 }
 .app {
   display: flex;
