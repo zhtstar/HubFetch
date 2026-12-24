@@ -2,7 +2,7 @@
 
 在 Hugging Face 模型与数据集页面，选择 Hugging Face、HF-Mirror 或 ModelScope，复制可在目标终端执行的下载命令。可在本机浏览、远程服务器下载。扩展不会执行命令或中转文件。
 
-**0.1.0 · 本地预览版**　支持桌面 Chrome、Edge、Firefox，尚未在商店发布。
+**0.1.1 · 本地预览版**　支持桌面 Chrome、Edge、Firefox，尚未在商店发布。
 
 ## 本地安装
 
@@ -19,13 +19,21 @@
 ## 三分钟试用
 
 1. 打开 [Nemotron 模型](https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B)，点击仓库标题行的“下载模型”。选择运行命令的终端，默认 Linux / macOS，也支持 PowerShell 和 CMD。
-2. 选“单个文件”，输入 `README.md`，先试一个小文件。打开“首次使用”复制安装命令，建议在服务器的独立 Python 环境中安装。再复制下载命令并在目标终端执行。留空目录使用平台默认缓存。
+2. 选“单个文件”，输入 `README.md`，先试一个小文件。在“首次使用”直接复制安装命令，建议在服务器的独立 Python 环境中安装。再复制下载命令并在目标终端执行。留空目录使用平台默认缓存。
 3. 选择 HF-Mirror，检查镜像地址与临时环境变量。只建议对公开文件使用第三方镜像。切换到 Hugging Face 时，普通 `hf download` 会沿用终端已有的环境，包括先前设置的 `HF_ENDPOINT`。
 4. 选择 ModelScope。有多个同名仓库时，展开列表选择所需的发布者，例如 `nv-community`。核对目标仓库、文件差异与授权要求，再复制命令。魔搭使用自己的默认版本，文件路径可能不同。切换渠道或版本时建议使用独立目录，避免混合文件。
 5. 打开 [PrevisWorld 数据集](https://huggingface.co/datasets/PrevisWorld/PrevisWorld) 检查数据集参数，或在 [config.json](https://huggingface.co/Qwen/Qwen3-8B/blob/main/config.json) 页面试用单文件模式。
 6. 无法打开 Hugging Face 时，点工具栏 HubFetch 图标，选择类型并输入 `组织名/仓库名` 或完整 HF 链接。命令可离线生成。自动查询失败时，可手动指定公开魔搭仓库，或确认名称可公开后主动搜索。
 
 右上角切换中文和英文。目录结尾保留仓库名时，可选择“记住父目录”，模型和数据集分别保存。需要含空格的路径时直接输入原文，插件负责引号处理。请使用具体路径，避免环境变量、波浪号、通配符和上级路径。
+
+## Git 下载
+
+在“完整仓库”下可直接复制 Git 命令。安装 Git 和 Git LFS 后，先执行 `git lfs install`。使用新目录或空目录，在普通克隆和跳过 LFS 文件之间任选一种。跳过时只下载 LFS 指针，日后可在仓库内运行 `git lfs pull`。普通 Git 文件仍会下载。保存目录留空时，Git 默认在当前路径下创建以仓库名命名的目录。
+
+- Hugging Face 和 HF-Mirror 使用当前模型或数据集路径。镜像 Git 地址可能跳转至 huggingface.co，无法直连时建议使用镜像 CLI 或 SDK。
+- ModelScope 使用选中的魔搭仓库及其默认分支。分支或标签页面会为 HF 生成 `--branch`，固定提交和特殊引用请用 CLI 或 SDK。单文件模式不提供整仓克隆。
+- Git 命令使用终端现有的 Git 配置，插件不会执行命令或读取凭证。
 
 ## 匹配边界与隐私
 

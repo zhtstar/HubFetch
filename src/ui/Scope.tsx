@@ -217,7 +217,7 @@ export function Scope({
           )}
         </>
       )}
-      <details>
+      <details open>
         <summary>
           {t("手动指定魔搭仓库", "Use another ModelScope repository")}
         </summary>

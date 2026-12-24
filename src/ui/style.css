@@ -355,6 +355,22 @@ pre {
     monospace;
   user-select: text;
 }
+.git {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 17px 0;
+  border-block: 1px solid var(--line);
+}
+.git > strong {
+  font-size: 15px;
+}
+.git p {
+  line-height: 1.7;
+}
+.git .warn {
+  color: var(--warn);
+}
 .more {
   border-bottom: 1px solid var(--line);
   padding-bottom: 10px;

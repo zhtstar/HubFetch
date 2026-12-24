@@ -11,6 +11,7 @@ import {
   ChevronRight,
   X,
   FileCode2,
+  GitBranch,
   Info,
   ArrowLeft,
   ExternalLink,
@@ -144,8 +145,8 @@ function Panel({ repo, t }: { repo: Repo; t: T }) {
           <div className="notice">
             <Info size={16} />
             {t(
-              "第三方镜像仅建议用于公开资源。命令临时切换镜像并关闭隐式令牌。",
-              "Use this third-party mirror for public files only. Commands disable implicit tokens temporarily.",
+              "第三方镜像仅建议用于公开资源。hf 命令临时切换镜像并关闭隐式令牌。",
+              "Use this third-party mirror for public files only. The hf command temporarily disables implicit tokens.",
             )}
           </div>
         )}
@@ -248,32 +249,87 @@ function Panel({ repo, t }: { repo: Repo; t: T }) {
                   value={download.cli}
                   t={t}
                 />
-                <details className="more">
-                  <summary>
-                    <ChevronRight size={16} />
-                    {t(
-                      "首次使用 · 安装依赖",
-                      "First run · Install dependencies",
-                    )}
-                  </summary>
-                  <Code
-                    title={t("安装命令", "Install")}
-                    value={download.install}
-                    t={t}
-                  />
-                </details>
-                <details className="more">
-                  <summary>
-                    <ChevronRight size={16} />
-                    Python SDK
-                  </summary>
-                  <Code title="Python" value={download.sdk} t={t} />
-                </details>
+                <Code
+                  title={t(
+                    "首次使用 · 安装依赖",
+                    "First run · Install dependencies",
+                  )}
+                  value={download.install}
+                  t={t}
+                />
+                <Code
+                  key={download.sdk}
+                  title="Python SDK"
+                  value={download.sdk}
+                  t={t}
+                />
+                <section className="git">
+                  <strong>
+                    <GitBranch size={17} />
+                    {t("Git 下载", "Git download")}
+                  </strong>
+                  {download.git ? (
+                    <>
+                      {source === "mirror" && (
+                        <p className="warn">
+                          {t(
+                            "Git 请求可能跳转到 huggingface.co。无法直连时，请使用上方镜像命令行或 Python SDK。",
+                            "Git may redirect to huggingface.co. If unreachable, use the mirror CLI or Python SDK above.",
+                          )}
+                        </p>
+                      )}
+                      <p>
+                        {t(
+                          "请先安装 Git 和 Git LFS。初始化后，任选一种克隆方式，目标目录应为空或尚未创建。",
+                          "Install Git and Git LFS first. After setup, choose one clone command and use a new or empty folder.",
+                        )}
+                      </p>
+                      <Code
+                        title={t("初始化 Git LFS", "Initialize Git LFS")}
+                        value={download.git.install}
+                        t={t}
+                      />
+                      <Code
+                        key={download.git.clone}
+                        title={t("克隆完整仓库", "Clone repository")}
+                        value={download.git.clone}
+                        t={t}
+                      />
+                      <Code
+                        key={download.git.skip}
+                        title={t(
+                          "克隆时跳过 LFS 大文件",
+                          "Clone without LFS files",
+                        )}
+                        value={download.git.skip}
+                        t={t}
+                      />
+                      <p>
+                        {t(
+                          "跳过后仅保留 LFS 指针。需要大文件时，在克隆目录中运行 git lfs pull。",
+                          "Skipping leaves LFS pointers. Run git lfs pull inside the cloned folder to fetch the files later.",
+                        )}
+                      </p>
+                    </>
+                  ) : (
+                    <p>
+                      {single
+                        ? t(
+                            "Git 克隆整个仓库。只需一个文件时，请使用上方命令。切换到“完整仓库”可查看 Git 命令。",
+                            "Git clones the repository. Use the commands above for one file or switch to Full repo for Git.",
+                          )
+                        : t(
+                            "当前版本为提交或特殊引用，请使用上方命令精确下载该版本。",
+                            "For this commit or special ref, use the commands above to preserve the revision.",
+                          )}
+                    </p>
+                  )}
+                </section>
               </>
             )}
           </>
         )}
-        <details className="more guide">
+        <details open className="more guide">
           <summary>
             <ChevronRight size={16} />
             {t("操作指引", "Quick guide")}

@@ -1,5 +1,30 @@
-import { type Repo, type Source, validId, safePath, validKind } from "./repo";
+import {
+  type Repo,
+  type Source,
+  validId,
+  safePath,
+  validKind,
+  webPath,
+} from "./repo";
 export type Shell = "bash" | "ps" | "cmd";
+
+function skipLfs(clone: string, shell: Shell) {
+  if (shell === "bash") return "GIT_LFS_SKIP_SMUDGE=1 " + clone;
+  if (shell === "cmd")
+    return 'cmd /d /s /c "set GIT_LFS_SKIP_SMUDGE=1&&' + clone + '"';
+  return [
+    "& {",
+    "  $previous = $env:GIT_LFS_SKIP_SMUDGE",
+    "  try {",
+    '    $env:GIT_LFS_SKIP_SMUDGE = "1"',
+    "    " + clone,
+    "  } finally {",
+    "    $env:GIT_LFS_SKIP_SMUDGE = $previous",
+    "  }",
+    "}",
+  ].join("\n");
+}
+
 export function commands(
   r: Repo,
   source: Source,
@@ -20,6 +45,26 @@ export function commands(
   )
     return;
   const quote = (s: string) => (/^[-\w./]+$/.test(s) ? s : '"' + s + '"');
+  const origin = ms
+    ? "https://www.modelscope.cn"
+    : mirror
+      ? "https://hf-mirror.com"
+      : "https://huggingface.co";
+  const url = origin + webPath(r) + (ms ? ".git" : "");
+  // --branch accepts branch names and tags, not arbitrary commit hashes.
+  const pinned = /^[0-9a-f]{7,64}$/i.test(rev) || rev.startsWith("refs/");
+  const clone = [
+    "git clone",
+    rev && "--branch " + rev,
+    url,
+    dir && quote(dir.replace(/\\/g, "/")),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const git =
+    file || pinned
+      ? undefined
+      : { install: "git lfs install", clone, skip: skipLfs(clone, shell) };
   const bin = ms ? "modelscope download --" + r.kind : "hf download";
   const base = [
     bin,
@@ -94,6 +139,7 @@ export function commands(
     "\n)";
   return {
     cli,
+    git,
     sdk,
     install:
       "python -m pip install -U " + (ms ? "modelscope" : "huggingface_hub"),
